@@ -1,10 +1,11 @@
-// ===== API HELPER =====
 const API_BASE = 'http://localhost:5000/api';
 
 async function apiRequest(endpoint, options = {}) {
   const token = localStorage.getItem('token');
   const headers = { 'Content-Type': 'application/json', ...options.headers };
-  if (token) headers['Authorization'] = `Bearer ${token}`;
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
 
   const res = await fetch(`${API_BASE}${endpoint}`, { ...options, headers });
   const data = await res.json();
@@ -13,7 +14,6 @@ async function apiRequest(endpoint, options = {}) {
   return data;
 }
 
-// ===== TOAST NOTIFICATIONS =====
 function showToast(message, type = 'info') {
   let container = document.getElementById('toast-container');
   if (!container) {
@@ -37,7 +37,6 @@ function showToast(message, type = 'info') {
   }, 3000);
 }
 
-// ===== CART FUNCTIONS =====
 function getCart() {
   return JSON.parse(localStorage.getItem('cart') || '[]');
 }
@@ -56,7 +55,7 @@ function addToCart(product, quantity = 1) {
     cart.push({ ...product, quantity });
   }
   saveCart(cart);
-  showToast(`${product.name} added to cart!`, 'success');
+  showToast(`Added to cart!`, 'success');
 }
 
 function removeFromCart(productId) {
@@ -77,7 +76,6 @@ function getCartTotal() {
   return getCart().reduce((sum, i) => sum + (i.price * i.quantity), 0);
 }
 
-// ===== AUTH HELPERS =====
 function getUser() {
   const user = localStorage.getItem('user');
   return user ? JSON.parse(user) : null;
@@ -90,31 +88,24 @@ function isLoggedIn() {
 function logout() {
   localStorage.removeItem('token');
   localStorage.removeItem('user');
-  showToast('Logged out successfully!', 'info');
+  showToast('Logged out!', 'info');
   setTimeout(() => window.location.href = '/login.html', 800);
 }
 
-// ===== FORMAT HELPERS =====
 function formatPrice(amount) {
   return '₹' + Number(amount).toLocaleString('en-IN');
 }
 
 function formatDate(dateStr) {
   return new Date(dateStr).toLocaleDateString('en-IN', {
-    year: 'numeric', month: 'short', day: 'numeric',
-    hour: '2-digit', minute: '2-digit'
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
   });
 }
 
-function renderStars(rating) {
-  const full = Math.floor(rating);
-  const half = rating % 1 >= 0.5;
-  let stars = '★'.repeat(full);
-  if (half) stars += '½';
-  return stars;
-}
-
-// ===== NAVBAR SETUP =====
 function setupNavbar() {
   updateCartBadge();
   const navUser = document.getElementById('nav-user');
@@ -128,8 +119,8 @@ function setupNavbar() {
         <div class="dropdown-menu">
           <div style="padding:0.5rem 0.8rem;font-size:0.8rem;color:var(--text-muted)">${user.name}</div>
           <hr class="dropdown-divider">
-          <a href="/orders.html" class="dropdown-item">📦 My Orders</a>
-          <button class="dropdown-item danger" onclick="logout()">🚪 Logout</button>
+          <a href="/orders.html" class="dropdown-item">My Orders</a>
+          <button class="dropdown-item danger" onclick="logout()">Logout</button>
         </div>
       </div>
     `;
@@ -141,5 +132,4 @@ function setupNavbar() {
   }
 }
 
-// Initialize navbar on every page
 document.addEventListener('DOMContentLoaded', setupNavbar);
