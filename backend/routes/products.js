@@ -3,28 +3,26 @@ const db = require('../database');
 
 const router = express.Router();
 
-// GET /api/products — All products (with optional search & category)
+// get all products, supports search and category query params
 router.get('/', (req, res) => {
   try {
     const { search, category } = req.query;
     const products = db.products.getAll(search, category);
     res.json(products);
   } catch (err) {
-    console.error('Get products error:', err);
-    res.status(500).json({ error: 'Failed to fetch products.' });
+    console.error(err);
+    res.status(500).json({ error: 'Could not fetch products.' });
   }
 });
 
-// GET /api/products/categories — All unique categories
 router.get('/categories', (req, res) => {
   try {
     res.json(db.products.getCategories());
   } catch (err) {
-    res.status(500).json({ error: 'Failed to fetch categories.' });
+    res.status(500).json({ error: 'Could not fetch categories.' });
   }
 });
 
-// GET /api/products/:id — Single product
 router.get('/:id', (req, res) => {
   try {
     const product = db.products.getById(req.params.id);
@@ -33,8 +31,8 @@ router.get('/:id', (req, res) => {
     }
     res.json(product);
   } catch (err) {
-    console.error('Get product error:', err);
-    res.status(500).json({ error: 'Failed to fetch product.' });
+    console.error(err);
+    res.status(500).json({ error: 'Could not fetch product.' });
   }
 });
 
